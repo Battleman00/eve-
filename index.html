@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>NERV Remote System</title>
+
+  <!-- Futuristic font -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      background: url("bg.jpg") no-repeat center center fixed;
+      background-size: cover;
+      overflow: hidden;
+    }
+
+    .overlay {
+      background: rgba(0, 0, 0, 0.85);
+      min-height: 100vh;
+      text-align: center;
+      color: #ff3131;
+      padding-top: 60px;
+    }
+
+    h1 {
+      color: #ffcc00;
+      letter-spacing: 4px;
+      font-size: 28px;
+    }
+
+    .warning {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #ff3131;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    button {
+      padding: 14px 30px;
+      margin: 15px;
+      font-size: 16px;
+      border: 2px solid #ffcc00;
+      background: black;
+      color: #ffcc00;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ffcc00;
+      color: black;
+      box-shadow: 0 0 20px #ffcc00;
+    }
+
+    #status {
+      margin-top: 25px;
+      font-size: 18px;
+      color: #00ff66;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 15px;
+      width: 100%;
+      color: #888;
+      font-size: 12px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+  <h1>NERV REMOTE CONTROL SYSTEM</h1>
+  <div class="warning">⚠ SYSTEM ACTIVE - AUTHORIZED PERSONNEL ONLY ⚠</div>
+
+  <br><br>
+
+  <button id="onBtn">ACTIVATE UNIT</button>
+  <button id="offBtn">SHUTDOWN UNIT</button>
+
+  <div id="status">STATUS: CONNECTING...</div>
+
+  <div class="footer">
+    MAGI SYSTEM ONLINE • TOKYO-3 CONTROL GRID
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "i0t-workshop.firebaseapp.com",
+    databaseURL: "https://i0t-workshop-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "i0t-workshop",
+    storageBucket: "i0t-workshop.firebasestorage.app",
+    messagingSenderId: "434236596541",
+    appId: "1:434236596541:web:3cb5e6b1b16d7d2e3b2554"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+
+  const ledRef = ref(database, "devices/esp1/LED");
+
+  document.getElementById("onBtn").addEventListener("click", () => {
+    set(ledRef, "ON");
+  });
+
+  document.getElementById("offBtn").addEventListener("click", () => {
+    set(ledRef, "OFF");
+  });
+
+  onValue(ledRef, (snapshot) => {
+    const state = snapshot.val();
+
+    if(state === "ON"){
+      document.getElementById("status").innerText = "STATUS: UNIT ACTIVE";
+      document.getElementById("status").style.color = "#00ff66";
+    }
+    else{
+      document.getElementById("status").innerText = "STATUS: UNIT STANDBY";
+      document.getElementById("status").style.color = "#ff3131";
+    }
+  });
+
+</script>
+
+</body>
+</html>
